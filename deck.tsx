@@ -71,6 +71,9 @@ app.get("/html", async (c) => {
   if (!url) {
     return c.text("Missing ?url=https://path.to/deck.md", 400);
   }
+  if (!/^https?:\/\//.test(url)) {
+    return c.text("url must be http(s)", 400);
+  }
   const res = await fetch(url);
   if (!res.ok) throw new Error("Failed to fetch markdown");
   const marp = new Marp({ html: true, emoji: { shortcode: true } });
@@ -86,6 +89,7 @@ app.get("/html", async (c) => {
             name="viewport"
             content="width=device-width, initial-scale=1.0"
           />
+          <base href={url} />
           <style>{raw(css)}</style>
         </head>
         <body class="marp">
