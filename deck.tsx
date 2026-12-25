@@ -7,6 +7,10 @@ import * as cheerio from "cheerio";
 
 const app = new Hono();
 
+/** fetch() は file: なども受け付けるので http(s) に限る */
+const isHttpUrl = (url: string) =>
+  ["http:", "https:"].includes(URL.parse(url)?.protocol ?? "");
+
 const cache = new Map<string, { md: string; pages: string[] }>();
 
 app.get("/svg", async (c) => {
@@ -14,6 +18,9 @@ app.get("/svg", async (c) => {
   const pageParam = c.req.query("page");
   if (!url) {
     return c.text("Missing ?url=https://path.to/deck.md", 400);
+  }
+  if (!isHttpUrl(url)) {
+    return c.text("url must be http(s)", 400);
   }
 
   const res = await fetch(url);
@@ -71,7 +78,7 @@ app.get("/html", async (c) => {
   if (!url) {
     return c.text("Missing ?url=https://path.to/deck.md", 400);
   }
-  if (!/^https?:\/\//.test(url)) {
+  if (!isHttpUrl(url)) {
     return c.text("url must be http(s)", 400);
   }
   const res = await fetch(url);
@@ -107,6 +114,9 @@ app.get("/generate", async (c) => {
 
   if (!url) {
     return c.text("Missing ?url=https://path.to/deck.md", 400);
+  }
+  if (!isHttpUrl(url)) {
+    return c.text("url must be http(s)", 400);
   }
 
   const renderLinkHTML = (link: string) => (
